@@ -2,6 +2,7 @@ const navTitle = document.getElementById("nav-title");
 const navBar = document.getElementById("nav-bar");
 const navSidebar = document.getElementById("nav-sidebar");
 const navNewChat = document.getElementById("nav-new-chat");
+const navTimer = document.getElementById("nav-timer");
 const phone = document.getElementById("phone");
 const screen = document.getElementById("screen");
 const inputArea = document.getElementById("input-area");
@@ -126,6 +127,18 @@ const states = {
       </div>
       <div class="input-system-gap"></div>
     `,
+  },
+  schedule: {
+    title: "定时任务",
+    body: `
+      <section class="schedule-layout">
+        <header class="schedule-header">
+          <button type="button" class="schedule-back" data-jump="chat" aria-label="返回会话">‹</button>
+          <h2 class="schedule-title">定时任务</h2>
+        </header>
+      </section>
+    `,
+    input: "",
   },
   longInput: {
     title: "某个Agent的名字1",
@@ -416,13 +429,19 @@ function startResultStream() {
 
 function render(stateKey, options = {}) {
   stopAllStreams();
+  const noTransition = !!options.noTransition;
+  if (noTransition) {
+    phone.classList.add("no-transition");
+  }
   const state = states[stateKey];
   currentState = stateKey;
   phone.className = `phone state-${stateKey}`;
   const isList = stateKey === "list";
-  navBar.className = isList ? "nav nav-mode-list" : "nav nav-mode-session";
+  const isSchedule = stateKey === "schedule";
+  navBar.className = isList ? "nav nav-mode-list" : isSchedule ? "nav nav-mode-hidden" : "nav nav-mode-session";
   navTitle.textContent = options.navTitle != null ? options.navTitle : state.title;
-  screen.innerHTML = `<div class="state-transition">${state.body}</div>`;
+  const transitionClass = noTransition ? "" : "state-transition";
+  screen.innerHTML = `<div class="${transitionClass}">${state.body}</div>`;
   inputArea.innerHTML = state.input;
 
   if (stateKey === "result") {
@@ -454,6 +473,16 @@ function render(stateKey, options = {}) {
       window.requestAnimationFrame(() => settleResultViewport());
     }
   }
+
+  if (noTransition) {
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        window.setTimeout(() => {
+          phone.classList.remove("no-transition");
+        }, 120);
+      });
+    });
+  }
 }
 
 function bindJumps() {
@@ -477,16 +506,15 @@ function bindJumps() {
   }
 }
 
-document.querySelectorAll("[data-go]").forEach((btn) => {
-  btn.addEventListener("click", () => render(btn.getAttribute("data-go")));
-});
-
 navSidebar.addEventListener("click", () => openSidebar());
 if (navNewChat) {
   navNewChat.addEventListener("click", () => render("chat"));
 }
 if (navHistory) {
   navHistory.addEventListener("click", () => openHistory());
+}
+if (navTimer) {
+  navTimer.addEventListener("click", () => render("schedule", { noTransition: true }));
 }
 if (historyBack) {
   historyBack.addEventListener("click", () => closeHistory());
@@ -516,9 +544,15 @@ if (sbSidebarHome) {
   sbSidebarHome.addEventListener("click", () => render("list"));
 }
 sidebarPanel.addEventListener("click", (event) => {
-  const trigger = event.target.closest(".sb-new-chat");
-  if (!trigger) return;
-  render("chat");
+  const newChatTrigger = event.target.closest(".sb-new-chat");
+  if (newChatTrigger) {
+    render("chat");
+    return;
+  }
+  const scheduleTrigger = event.target.closest(".sb-schedule-task");
+  if (scheduleTrigger) {
+    render("schedule");
+  }
 });
 
 render("list");

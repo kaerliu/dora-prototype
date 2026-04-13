@@ -58,6 +58,10 @@ body {
   padding: 0;
   overflow: hidden;
 }
+.phone.state-schedule .screen {
+  padding: 0;
+  overflow: hidden;
+}
 .status-bar {
   position: relative;
   height: 46px;
@@ -194,6 +198,9 @@ body {
 }
 .nav-mode-session .nav-session-actions {
   display: flex;
+}
+.nav-mode-hidden {
+  display: none;
 }
 .nav-action-btn {
   box-sizing: border-box;
@@ -626,6 +633,9 @@ body {
 .sb-pill-row:hover {
   background: rgba(9, 30, 64, 0.04);
 }
+.sb-schedule-task {
+  cursor: pointer;
+}
 .sb-pill-row--emphasis .sb-pill-row-text {
   font-weight: 600;
 }
@@ -824,6 +834,11 @@ body {
   scrollbar-width: thin;
   position: relative;
   transition: padding .2s ease;
+}
+.phone.no-transition,
+.phone.no-transition * {
+  transition: none !important;
+  animation: none !important;
 }
 .input-area {
   border: 1px solid #eef1f6;
@@ -1262,6 +1277,39 @@ body {
   padding-top: 28px;
 }
 
+.schedule-layout {
+  width: 100%;
+  min-height: 100%;
+  background: #fff;
+}
+.schedule-header {
+  box-sizing: border-box;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+}
+.schedule-back {
+  width: 16px;
+  height: 16px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  font-size: 24px;
+  line-height: 14px;
+  color: rgba(9, 30, 64, 0.9);
+}
+.schedule-title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  color: rgba(9, 30, 64, 0.9);
+}
+
 .thinking-layout {
   padding-top: 16px;
 }
@@ -1290,21 +1338,3 @@ body {
   padding: 8px 12px;
 }
 
-.panel {
-  width: 320px;
-  background: #fff;
-  border: 1px solid #e6e9ef;
-  border-radius: 10px;
-  padding: 16px;
-}
-.panel h1 { margin: 0 0 8px; font-size: 18px; }
-.panel p { margin: 0 0 12px; color: #5e6c84; font-size: 13px; }
-.flow-buttons { display: grid; gap: 8px; }
-.flow-buttons button {
-  height: 36px;
-  border-radius: 6px;
-  border: 1px solid #d0d7e2;
-  background: #fff;
-  cursor: pointer;
-}
-.flow-buttons button:hover { background: #f8f9fc; }
